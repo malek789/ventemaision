@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Vente Maisons</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: Arial; 
+            background: #f0f2f5; 
+            padding: 20px; 
+        }
+        h1 { 
+            color: #2c3e50; 
+            text-align: center; 
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        h2 { color: #34495e; margin-bottom: 15px; }
+        
+        .container { max-width: 900px; margin: 0 auto; }
+        
+        .formulaire {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .row { display: flex; gap: 15px; }
+        .row .col { flex: 1; }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .btn-blue { background: #3498db; color: white; width: 100%; margin-top: 5px; }
+        .btn-blue:hover { background: #2980b9; }
+        .btn-green { background: #27ae60; color: white; margin-right: 10px; }
+        .btn-green:hover { background: #219a52; }
+        .btn-red { background: #e74c3c; color: white; }
+        .btn-red:hover { background: #c0392b; }
+        
+        .actions { margin-bottom: 20px; }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 5px solid #3498db;
+        }
+        .card h3 { color: #2c3e50; margin-bottom: 10px; font-size: 1.2em; }
+        .prix { color: #27ae60; font-size: 1.4em; font-weight: bold; }
+        .info { color: #555; margin: 4px 0; font-size: 14px; }
+        .card-actions { margin-top: 12px; }
+        
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status-ok { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        
+        #liste-maisons { margin-top: 15px; }
+        
+        .empty { 
+            text-align: center; 
+            color: #888; 
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>🏠 Vente de Maisons</h1>
+
+    <!-- FORMULAIRE PROPRIETAIRE -->
+    <div class="formulaire">
+        <h2>👤 Ajouter un Propriétaire</h2>
+        <div class="row">
+            <div class="col">
+                <label>Nom</label>
+                <input type="text" id="nom" placeholder="Ex: Ben Ali">
+            </div>
+            <div class="col">
+                <label>Prénom</label>
+                <input type="text" id="prenom" placeholder="Ex: Mohamed">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="Ex: m.benali@email.com">
+            </div>
+            <div class="col">
+                <label>Téléphone</label>
+                <input type="text" id="telephone" placeholder="Ex: 0612345678">
+            </div>
+        </div>
+        <button class="btn btn-blue" onclick="ajouterProprietaire()">
+            ➕ Ajouter Propriétaire
+        </button>
+        <div id="status-prop"></div>
+    </div>
+
+    <!-- FORMULAIRE MAISON -->
+    <div class="formulaire">
+        <h2>🏡 Ajouter une Maison</h2>
+        <div class="row">
+            <div class="col">
+                <label>Titre</label>
+                <input type="text" id="titre" placeholder="Ex: Villa moderne Tunis">
+            </div>
+            <div class="col">
+                <label>Prix (TND)</label>
+                <input type="number" id="prix" placeholder="Ex: 250000">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <label>Adresse</label>
+                <input type="text" id="adresse" placeholder="Ex: La Marsa, Tunis">
+            </div>
+            <div class="col">
+                <label>Surface (m²)</label>
+                <input type="number" id="surface" placeholder="Ex: 180">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <label>Nombre de chambres</label>
+                <input type="number" id="nbChambres" placeholder="Ex: 4">
+            </div>
+            <div class="col">
+                <label>ID Propriétaire</label>
+                <input type="number" id="proprietaireId" placeholder="Ex: 1">
+            </div>
+        </div>
+        <button class="btn btn-blue" onclick="ajouterMaison()">
+            ➕ Ajouter Maison
+        </button>
+        <div id="status-maison"></div>
+    </div>
+
+    <!-- LISTE MAISONS -->
+    <div class="actions">
+        <h2>📋 Liste des Maisons</h2>
+        <button class="btn btn-green" onclick="chargerMaisons()">
+            🔄 Actualiser la liste
+        </button>
+    </div>
+
+    <div id="liste-maisons">
+        <div class="empty">
+            Clique sur 🔄 Actualiser pour voir les maisons
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const API = 'http://localhost:8083/api';
+
+    // ✅ Charger maisons
+    function chargerMaisons() {
+        document.getElementById('liste-maisons').innerHTML = 
+            '<div class="empty">⏳ Chargement...</div>';
+        
+        fetch(`${API}/maisons`)
+            .then(res => {
+                if (!res.ok) throw new Error('Erreur serveur');
+                return res.json();
+            })
+            .then(data => {
+                const div = document.getElementById('liste-maisons');
+                
+                if (data.length === 0) {
+                    div.innerHTML = '<div class="empty">📭 Aucune maison trouvée</div>';
+                    return;
+                }
+                
+                div.innerHTML = data.map(m => `
+                    <div class="card">
+                        <h3>🏡 ${m.titre}</h3>
+                        <p class="prix">💰 ${m.prix.toLocaleString()} TND</p>
+                        <p class="info">📍 <b>Adresse:</b> ${m.adresse}</p>
+                        <p class="info">📐 <b>Surface:</b> ${m.surface} m²</p>
+                        <p class="info">🛏️ <b>Chambres:</b> ${m.nbChambres}</p>
+                        <p class="info">👤 <b>Propriétaire :</b> 
+                        ${m.proprietaire ? m.proprietaire.nom + ' ' + m.proprietaire.prenom : 'Non assigné'}
+                        </p>
+                        <div class="card-actions">
+                            <button class="btn btn-red" 
+                                onclick="supprimerMaison(${m.id})">
+                                🗑️ Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            })
+            .catch(err => {
+                document.getElementById('liste-maisons').innerHTML = `
+                    <div class="status status-error">
+                        ❌ Impossible de contacter le serveur.<br>
+                    </div>`;
+            });
+    }
+
+    // ✅ Ajouter propriétaire
+    function ajouterProprietaire() {
+    	    const nom = document.getElementById('nom').value.trim();
+    	    const prenom = document.getElementById('prenom').value.trim();
+    	    const email = document.getElementById('email').value.trim();
+    	    const telephone = document.getElementById('telephone').value.trim();
+
+    	    // Vérification
+    	    if (!nom || !prenom) {
+    	        document.getElementById('status-prop').innerHTML =
+    	            '<div class="status status-error">❌ Nom et prénom obligatoires !</div>';
+    	        return;
+    	    }
+
+    	    const prop = {
+    	        nom: nom,
+    	        prenom: prenom,
+    	        email: email,
+    	        telephone: telephone
+    	    };
+
+    	    console.log('Envoi propriétaire:', JSON.stringify(prop));
+
+    	    fetch('http://localhost:8083/api/proprietaires', {
+    	        method: 'POST',
+    	        headers: {
+    	            'Content-Type': 'application/json',
+    	            'Accept': 'application/json'
+    	        },
+    	        body: JSON.stringify(prop)
+    	    })
+    	    .then(res => {
+    	        if (!res.ok) throw new Error('Erreur ' + res.status);
+    	        return res.json();
+    	    })
+    	    .then(data => {
+    	        console.log('Réponse:', data);
+    	        document.getElementById('status-prop').innerHTML =
+    	            `<div class="status status-ok">
+    	                ✅ Propriétaire ajouté ! ID = <b>${data.id}</b>
+    	                | Nom: <b>${data.nom}</b>
+    	            </div>`;
+    	        // Vider les champs
+    	        document.getElementById('nom').value = '';
+    	        document.getElementById('prenom').value = '';
+    	        document.getElementById('email').value = '';
+    	        document.getElementById('telephone').value = '';
+    	    })
+    	    .catch(err => {
+    	        console.error('Erreur:', err);
+    	        document.getElementById('status-prop').innerHTML =
+    	            `<div class="status status-error">❌ Erreur: ${err.message}</div>`;
+    	    });
+    	}
+    // ✅ Ajouter maison
+    function ajouterMaison() {
+    	    const titre = document.getElementById('titre').value.trim();
+    	    const prix = document.getElementById('prix').value;
+    	    const adresse = document.getElementById('adresse').value.trim();
+    	    const surface = document.getElementById('surface').value;
+    	    const nbChambres = document.getElementById('nbChambres').value;
+    	    const proprietaireId = document.getElementById('proprietaireId').value;
+
+    	    if (!titre || !prix || !proprietaireId) {
+    	        document.getElementById('status-maison').innerHTML =
+    	            '<div class="status status-error">❌ Titre, prix et ID propriétaire obligatoires !</div>';
+    	        return;
+    	    }
+
+    	    const maison = {
+    	        titre: titre,
+    	        prix: parseFloat(prix),
+    	        adresse: adresse,
+    	        surface: parseFloat(surface),
+    	        nbChambres: parseInt(nbChambres),
+    	        proprietaire: { id: parseInt(proprietaireId) }
+    	    };
+
+    	    console.log('Envoi maison:', JSON.stringify(maison));
+
+    	    fetch('http://localhost:8083/api/maisons', {
+    	        method: 'POST',
+    	        headers: {
+    	            'Content-Type': 'application/json',
+    	            'Accept': 'application/json'
+    	        },
+    	        body: JSON.stringify(maison)
+    	    })
+    	    .then(res => {
+    	        if (!res.ok) throw new Error('Erreur ' + res.status);
+    	        return res.json();
+    	    })
+    	    .then(data => {
+    	        console.log('Réponse maison:', data);
+    	        document.getElementById('status-maison').innerHTML =
+    	            `<div class="status status-ok">
+    	                ✅ Maison ajoutée ! ID = <b>${data.id}</b>
+    	                | Propriétaire: <b>${data.proprietaire ? data.proprietaire.nom : 'N/A'}</b>
+    	            </div>`;
+    	        chargerMaisons();
+    	        // Vider les champs
+    	        document.getElementById('titre').value = '';
+    	        document.getElementById('prix').value = '';
+    	        document.getElementById('adresse').value = '';
+    	        document.getElementById('surface').value = '';
+    	        document.getElementById('nbChambres').value = '';
+    	        document.getElementById('proprietaireId').value = '';
+    	    })
+    	    .catch(err => {
+    	        console.error('Erreur:', err);
+    	        document.getElementById('status-maison').innerHTML =
+    	            `<div class="status status-error">❌ Erreur: ${err.message}</div>`;
+    	    });
+    	}   
+    // ✅ Supprimer maison
+    function supprimerMaison(id) {
+        if (!confirm('Supprimer cette maison ?')) return;
+        fetch(`${API}/maisons/${id}`, { method: 'DELETE' })
+            .then(() => {
+                chargerMaisons();
+            })
+            .catch(() => alert('❌ Erreur suppression'));
+    }
+
+    // Charger au démarrage
+    function chargerMaisons() {
+    document.getElementById('liste-maisons').innerHTML =
+        '<div class="empty">⏳ Chargement...</div>';
+
+    fetch('http://localhost:8083/api/maisons')
+        .then(res => res.json())
+        .then(data => {
+            const div = document.getElementById('liste-maisons');
+            if (data.length === 0) {
+                div.innerHTML = '<div class="empty">📭 Aucune maison</div>';
+                return;
+            }
+            div.innerHTML = data.map(m => `
+                <div class="card">
+                    <h3>🏡 ${m.titre}</h3>
+                    <p class="prix">💰 ${m.prix ? m.prix.toLocaleString() : 0} TND</p>
+                    <p class="info">📍 <b>Adresse:</b> ${m.adresse || 'N/A'}</p>
+                    <p class="info">📐 <b>Surface:</b> ${m.surface || 0} m²</p>
+                    <p class="info">🛏️ <b>Chambres:</b> ${m.nbChambres || 0}</p>
+                    <p class="info">👤 <b>Propriétaire:</b>
+                        ${m.proprietaire ?
+                            'ID:' + m.proprietaire.id + ' - ' + (m.proprietaire.nom || '') + ' ' + (m.proprietaire.prenom || '')
+                            : 'Non assigné'}
+                    </p>
+                    <div class="card-actions">
+                        <button class="btn btn-red" onclick="supprimerMaison(${m.id})">
+                            🗑️ Supprimer
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        })
+        .catch(() => {
+            document.getElementById('liste-maisons').innerHTML =
+                '<div class="status status-error">❌ Serveur non disponible</div>';
+        });
+}
+</script>
+</body>
+</html>
